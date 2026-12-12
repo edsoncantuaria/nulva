@@ -17,7 +17,7 @@
 
 <aside class="on-field fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-field-deep px-4 py-6 text-field-ink lg:flex" aria-label="Menu principal">
     <a href="{{ route('charges.index') }}" class="flex items-center gap-3 px-2">
-        <img src="/brand/mark-dark.svg" alt="" class="size-9" width="36" height="36">
+        @if (auth()->user()->merchant_logo)<img src="{{ auth()->user()->merchant_logo }}" alt="" class="size-9 rounded-md object-cover" width="36" height="36">@else<img src="/brand/mark-dark.svg" alt="" class="size-9" width="36" height="36">@endif
         <span class="leading-tight"><span class="block font-display text-xl font-bold tracking-tight">Nulva</span><span class="block text-xs text-field-muted">{{ auth()->user()->merchant_name }}</span></span>
     </a>
     <nav class="mt-8 flex flex-col gap-1">

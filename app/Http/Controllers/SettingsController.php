@@ -30,6 +30,7 @@ class SettingsController extends Controller
             'merchant_name' => ['required', 'string', 'max:25'],
             'merchant_city' => ['required', 'string', 'max:15'],
             'pix_key' => ['nullable', 'string', 'max:77'],
+            'merchant_logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:512'],
         ]);
 
         $rawKey = trim((string) ($data['pix_key'] ?? ''));
@@ -43,11 +44,16 @@ class SettingsController extends Controller
             }
         }
 
-        $request->user()->update([
+        $updates = [
             'merchant_name' => trim($data['merchant_name']),
             'merchant_city' => trim($data['merchant_city']),
             'pix_key' => $normalizedKey,
-        ]);
+        ];
+        if ($request->hasFile('merchant_logo')) {
+            $file = $request->file('merchant_logo');
+            $updates['merchant_logo'] = 'data:'.$file->getMimeType().';base64,'.base64_encode((string) file_get_contents($file->getRealPath()));
+        }
+        $request->user()->update($updates);
 
         return back()->with('toast', 'Dados do recebedor salvos. Valem para as próximas fichas.');
     }

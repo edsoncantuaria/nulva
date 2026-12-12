@@ -26,7 +26,8 @@ test('parcelamento, pagamento de parcela, pagamento parcial (metade), resto e re
     await page.goto('/cobrancas/nova');
     await page.getByLabel('Valor da cobrança').fill('300,00');
     await page.getByRole('button', { name: 'Parcelado' }).click();
-    await page.getByLabel('Número de parcelas').selectOption('3');
+    await page.getByRole('button', { name: /Número de parcelas/ }).click();
+    await page.getByRole('option', { name: '3x' }).click();
     await expect(page.getByText('3x de R$ 100,00').first()).toBeVisible();
     await page.getByLabel('Descrição').fill('Projeto parcelado E2E');
     await page.getByLabel('Nome do pagador').fill('Beatriz Rocha');
