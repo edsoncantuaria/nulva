@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import './ui-controls.js';
 
 window.Alpine = Alpine;
 
@@ -134,3 +135,11 @@ if (reduceMotion || !('IntersectionObserver' in window)) {
 }
 
 Alpine.start();
+
+// Prévia do logotipo do recebedor antes de salvar.
+document.addEventListener('change', (event) => {
+    if (event.target.id !== 'merchant_logo') return;
+    const file = event.target.files?.[0];
+    const preview = document.getElementById('merchant-logo-preview');
+    if (file && preview) { preview.src = URL.createObjectURL(file); preview.hidden = false; }
+});

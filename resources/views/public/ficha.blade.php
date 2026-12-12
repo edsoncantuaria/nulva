@@ -7,6 +7,7 @@
     $badgeMap = ['aberta' => 'open', 'parcial' => 'partial', 'paga' => 'paid', 'expirada' => 'expired'];
 @endphp
 <main class="mx-auto max-w-md">
+    @if ($charge->user->merchant_logo)<img src="{{ $charge->user->merchant_logo }}" alt="Logotipo de {{ $charge->user->merchant_name }}" class="mx-auto mb-3 size-14 rounded-md object-cover">@endif
     <p class="mb-4 text-center text-sm text-field-muted">Cobrança de <strong class="text-field-ink">{{ $charge->user->merchant_name }}</strong></p>
     @include('partials.toast')
 

@@ -4,7 +4,7 @@
 <h1 class="text-3xl font-bold tracking-tight">Configurações</h1>
 <div class="mt-6 grid max-w-3xl gap-6">
     <x-card title="Quem recebe" id="rec" text="Aparece no QR das próximas cobranças. Sem chave informada, usamos a chave fictícia de demonstração.">
-        <form method="POST" action="{{ route('settings.update') }}" class="space-y-5">@csrf @method('PUT')
+        <form method="POST" action="{{ route('settings.update') }}" enctype="multipart/form-data" class="space-y-5">@csrf @method('PUT')
             <div class="grid gap-5 sm:grid-cols-2">
                 <div><label for="merchant_name" class="label">Nome do recebedor</label><input id="merchant_name" name="merchant_name" value="{{ old('merchant_name', $user->merchant_name) }}" maxlength="25" required class="field">@error('merchant_name')<p class="field-error">{{ $message }}</p>@enderror</div>
                 <div><label for="merchant_city" class="label">Cidade</label><input id="merchant_city" name="merchant_city" value="{{ old('merchant_city', $user->merchant_city) }}" maxlength="15" required class="field">@error('merchant_city')<p class="field-error">{{ $message }}</p>@enderror</div>
@@ -14,6 +14,15 @@
                 <input id="pix_key" name="pix_key" value="{{ old('pix_key', $user->pix_key) }}" maxlength="77" placeholder="CPF, CNPJ, e-mail, +5511999998888 ou chave aleatória" class="field" aria-describedby="pix-key-help">
                 <p id="pix-key-help" class="mt-1.5 text-xs text-muted-foreground">Em demonstração, a chave padrão é fictícia ({{ config('nulva.pix_key') }}) e nenhum dinheiro real é movimentado.</p>
                 @error('pix_key')<p class="field-error">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <label for="merchant_logo" class="label">Logotipo de quem recebe <span class="font-normal text-muted-foreground">(opcional)</span></label>
+                <div class="flex items-center gap-3">
+                    <img id="merchant-logo-preview" src="{{ $user->merchant_logo }}" alt="Logotipo atual" class="size-14 rounded-md border border-border object-cover" @if (!$user->merchant_logo) hidden @endif>
+                    <input id="merchant_logo" name="merchant_logo" type="file" accept="image/png,image/jpeg,image/webp" class="field">
+                </div>
+                <p class="mt-1.5 text-xs text-muted-foreground">Aparece no painel e na ficha pública. PNG, JPEG ou WebP até 512 KB.</p>
+                @error('merchant_logo')<p class="field-error">{{ $message }}</p>@enderror
             </div>
             <div class="flex justify-end"><button class="btn btn-primary">Salvar</button></div>
         </form>

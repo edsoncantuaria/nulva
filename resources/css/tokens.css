@@ -1,18 +1,18 @@
 /* Gerado por scripts/gen-tokens.mjs a partir de design/tokens.json. Não edite à mão. */
 :root {
-  --n-background: #0E7A5F;
-  --n-field-deep: #0A5C47;
+  --n-background: #0A5C47;
+  --n-field-deep: #073F31;
   --n-field-ink: #FFFFFF;
   --n-field-muted: #E6F6EE;
-  --n-sheet: #F3F2E9;
+  --n-sheet: #F4F4F1;
   --n-card: #FFFFFF;
   --n-foreground: #12251E;
-  --n-muted: #E7E6DA;
+  --n-muted: #E9EBE7;
   --n-muted-foreground: #46594F;
-  --n-border: #CFD3C6;
+  --n-border: #D3D8D2;
   --n-input: #74847A;
-  --n-primary: #0E7A5F;
-  --n-primary-hover: #0A5C47;
+  --n-primary: #0A6B52;
+  --n-primary-hover: #073F31;
   --n-primary-foreground: #FFFFFF;
   --n-success: #0A4A3A;
   --n-success-soft: #DCEEE5;

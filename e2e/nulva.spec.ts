@@ -255,9 +255,12 @@ test('importar extrato OFX e CSV, aplicar com modal e ver cobrança paga', async
 
     // seleciona candidato ambíguo (Diego ou Helena) para poder aplicar a linha
     const ambSelect = page.locator('select[name="choice[2]"]');
-    if (await ambSelect.isVisible()) {
+    if (await ambSelect.count()) {
         const options = await ambSelect.locator('option').all();
-        if (options.length > 1) await ambSelect.selectOption({ index: 1 });
+        if (options.length > 1) {
+            await page.locator('td:has(select[name="choice[2]"]) .ui-select-btn').click();
+            await page.locator('.ui-select-list [role="option"]').nth(1).click();
+        }
         await page.locator('#line-2').check();
     }
 

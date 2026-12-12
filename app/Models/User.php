@@ -12,7 +12,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'password', 'merchant_name', 'merchant_city', 'pix_key', 'webhook_token', 'webhook_secret'])]
+#[Fillable(['name', 'email', 'password', 'merchant_name', 'merchant_city', 'merchant_logo', 'pix_key', 'webhook_token', 'webhook_secret'])]
 #[Hidden(['password', 'remember_token', 'webhook_secret'])]
 class User extends Authenticatable
 {
