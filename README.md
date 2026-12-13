@@ -23,7 +23,7 @@ Create the charge, show the QR, confirm the amount that arrived matches what you
 
 ## What it is
 
-Nulva is a Laravel app for one-off Pix charges, paid in full, per installment (2 to 12) or in part. It generates a charge slip with a static EMV BR Code (CRC16-checked) and a public link for the payer. Each installment and each partial payment gets its own QR and `txid`, a per-installment or per-payment receipt (HTML + PDF), and a visible paid/remaining balance. Incoming payment notices (HMAC-signed webhook or OFX/CSV statement import) are reconciled against the expected amount: matched, amount mismatch (held for your decision), or unknown.
+Nulva is a Laravel app for one-off Pix charges, paid in full, per installment (2 to 12) or in part. It generates a charge slip with a static EMV BR Code (CRC16-checked) and a public link for the payer. Each installment and each partial payment gets its own QR and `txid`, a per-installment or per-payment receipt (HTML + PDF), and a visible paid/remaining balance. Incoming payment notices (HMAC-signed webhook or OFX/CSV statement import) are reconciled against the expected amount: matched, amount mismatch (held for your decision), or unknown. Statement import accepts configurable date/amount tolerance, shows a reconciliation report (matched, bank-only, sales-only open charges, total difference) with CSV export, and manual per-line markings (apply, not a sale, or split one credit across charges that sum to it).
 
 What it is not: not a PSP/bank integration, not Open Finance, not a POS, not recurring billing, not an invoicing/tax tool. Full details in [README.pt-BR.md](README.pt-BR.md).
 
