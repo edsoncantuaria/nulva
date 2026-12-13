@@ -21,10 +21,10 @@ const contrast = (a, b) => {
 };
 
 const pairs = [
-  ['field-ink/background (texto sobre o fundo neutro)', c['field-ink'], c.background],
-  ['field-muted/background (texto secundário sobre o fundo neutro)', c['field-muted'], c.background],
-  ['field-ink/field-deep (barra superior branca)', c['field-ink'], c['field-deep']],
-  ['field-muted/field-deep (itens da barra superior)', c['field-muted'], c['field-deep']],
+  ['field-ink/background (texto sobre o campo verde-Pix)', c['field-ink'], c.background],
+  ['field-muted/background (texto secundário sobre o campo verde-Pix)', c['field-muted'], c.background],
+  ['field-ink/field-deep (barra superior verde-profundo)', c['field-ink'], c['field-deep']],
+  ['field-muted/field-deep (itens da barra superior verde-profundo)', c['field-muted'], c['field-deep']],
   ['foreground/sheet', c.foreground, c.sheet],
   ['foreground/card', c.foreground, c.card],
   ['muted-foreground/sheet', c['muted-foreground'], c.sheet],

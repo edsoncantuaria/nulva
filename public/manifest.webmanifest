@@ -5,8 +5,8 @@
   "lang": "pt-BR",
   "start_url": "/cobrancas",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#FFFFFF",
+  "background_color": "#0E7A5F",
+  "theme_color": "#0E7A5F",
   "icons": [
     {
       "src": "/brand/icon-192.png",
