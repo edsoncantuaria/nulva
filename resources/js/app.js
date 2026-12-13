@@ -96,6 +96,31 @@ Alpine.data('chargeModal', (startOpen) => ({
     },
 }));
 
+// Pilha de fichas na landing: alterna as 4 etapas com teclado (setas, Home, End).
+Alpine.data('fichaDeck', (initial = 1) => ({
+    active: initial,
+    total: 4,
+    select(index) {
+        this.active = ((index % this.total) + this.total) % this.total;
+    },
+    step(delta) {
+        this.select(this.active + delta);
+    },
+    onKey(event, index) {
+        if (event.key === 'ArrowRight') { event.preventDefault(); this.select(index + 1); this.$nextTick(() => this.$refs['tab' + this.active]?.focus()); }
+        else if (event.key === 'ArrowLeft') { event.preventDefault(); this.select(index - 1); this.$nextTick(() => this.$refs['tab' + this.active]?.focus()); }
+        else if (event.key === 'Home') { event.preventDefault(); this.select(0); this.$nextTick(() => this.$refs['tab0']?.focus()); }
+        else if (event.key === 'End') { event.preventDefault(); this.select(this.total - 1); this.$nextTick(() => this.$refs['tab' + (this.total - 1)]?.focus()); }
+    },
+}));
+
+// Popover ⓘ sob demanda (fecha com Esc ou clique fora).
+Alpine.data('infoPopover', () => ({
+    open: false,
+    toggle() { this.open = !this.open; },
+    close() { this.open = false; },
+}));
+
 // Pré-visualização ao vivo da nova cobrança.
 Alpine.data('newCharge', (init) => ({
     amount: init.amount || '',
