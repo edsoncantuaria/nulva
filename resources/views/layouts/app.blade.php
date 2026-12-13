@@ -48,7 +48,7 @@
 </main>
 
 @if (request()->routeIs('charges.index'))
-    <a href="{{ route('charges.create') }}" class="btn btn-primary fixed bottom-20 right-4 z-30 px-4 lg:hidden">@include('partials.icon', ['name' => 'plus', 'class' => 'size-5']) Nova cobrança</a>
+    <a href="{{ route('charges.create') }}" x-data @click.prevent="$dispatch('open-charge-modal')" class="btn btn-primary fixed bottom-20 right-4 z-30 px-4 lg:hidden">@include('partials.icon', ['name' => 'plus', 'class' => 'size-5']) Nova cobrança</a>
 @endif
 
 <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-card text-foreground lg:hidden" aria-label="Menu principal">

@@ -54,9 +54,9 @@ class ChargeController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(): RedirectResponse
     {
-        return view('charges.create');
+        return redirect()->route('charges.index', ['nova' => 1]);
     }
 
     public function store(Request $request, ChargeService $service): RedirectResponse

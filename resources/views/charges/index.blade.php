@@ -6,25 +6,20 @@
     $badgeMap = ['aberta' => 'open', 'parcial' => 'partial', 'paga' => 'paid', 'expirada' => 'expired'];
 @endphp
 <div class="flex items-center justify-between gap-3">
-    <h1 class="text-3xl font-bold tracking-tight">Cobranças</h1>
-    <a href="{{ route('charges.create') }}" class="btn btn-primary max-lg:hidden">@include('partials.icon', ['name' => 'plus', 'class' => 'size-4']) Nova cobrança</a>
+    <h1 class="page-title">Cobranças</h1>
+    <a href="{{ route('charges.create') }}" @click.prevent="$dispatch('open-charge-modal')" x-data class="btn btn-primary max-lg:hidden">@include('partials.icon', ['name' => 'plus', 'class' => 'size-4']) Nova cobrança</a>
 </div>
 
-<dl class="ficha mt-6 grid grid-cols-2 lg:grid-cols-4">
-    @foreach ([['Em aberto', $totals['open']['cents'], $totals['open']['count']], ['Pagas hoje', $totals['paidToday']['cents'], $totals['paidToday']['count']], ['Vencidas', $totals['overdue']['cents'], $totals['overdue']['count']], ['Recebido no mês', $totals['month'], null]] as $i => [$label, $cents, $count])
-        @php $monthKpi = $label === 'Recebido no mês'; @endphp
-        <div class="border-dashed border-border p-4 sm:px-5 {{ ['', 'border-l-2', 'border-t-2 lg:border-l-2 lg:border-t-0', 'border-l-2 border-t-2 lg:border-t-0'][$i] }}">
-            <dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{{ $label }}@if ($count !== null) · {{ $count }}@endif</dt>
-            <dd class="money mt-1.5 whitespace-nowrap text-xl sm:text-3xl {{ $monthKpi || $label === 'Pagas hoje' ? 'text-success' : '' }} {{ $label === 'Vencidas' && $cents > 0 ? 'text-destructive' : '' }}">
-                @if ($monthKpi)
-                    <span class="counter" data-target="{{ $cents }}" data-money>{{ Money::format($cents) }}</span>
-                @else
-                    {{ Money::format($cents) }}
-                @endif
-            </dd>
-        </div>
-    @endforeach
-</dl>
+<div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-muted-foreground">
+    @if ($totals['overdue']['count'] > 0)
+        <a href="{{ route('charges.index', ['filtro' => 'vencidas']) }}" class="kpi-alert" @if ($filter === 'vencidas') aria-current="page" @endif>
+            Vencidas · {{ $totals['overdue']['count'] }} <span class="money">{{ Money::format($totals['overdue']['cents']) }}</span>
+        </a>
+    @endif
+    <p>Em aberto <span class="money text-foreground">{{ Money::format($totals['open']['cents']) }}</span> · {{ $totals['open']['count'] }}</p>
+    <p>Pagas hoje <span class="money text-success">{{ Money::format($totals['paidToday']['cents']) }}</span> · {{ $totals['paidToday']['count'] }}</p>
+    <p>Recebido no mês <span class="money text-success">{{ Money::format($totals['month']) }}</span></p>
+</div>
 
 <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
     <nav aria-label="Filtrar cobranças" class="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-sm bg-muted p-1">
@@ -45,7 +40,7 @@
     <div class="mt-6 rounded-lg border border-dashed border-input bg-card p-10 text-center">
         <p class="text-lg font-semibold">{{ $q !== '' || $filter !== 'todas' ? 'Nenhuma cobrança nesse filtro.' : 'Nenhuma cobrança ainda.' }}</p>
         <p class="mt-1 text-muted-foreground">{{ $q !== '' || $filter !== 'todas' ? 'Limpe o filtro para ver todas.' : 'Gere a primeira ficha e mostre o QR ao pagador.' }}</p>
-        @if ($q === '' && $filter === 'todas')<a href="{{ route('charges.create') }}" class="btn btn-primary mt-5">Gerar primeira cobrança</a>@endif
+        @if ($q === '' && $filter === 'todas')<a href="{{ route('charges.create') }}" @click.prevent="$dispatch('open-charge-modal')" x-data class="btn btn-primary mt-5">Gerar primeira cobrança</a>@endif
     </div>
 @else
     <div class="mt-4 hidden overflow-hidden rounded-lg border border-border bg-card md:block" style="box-shadow: var(--shadow-card)">
@@ -78,7 +73,7 @@
                         @endif
                     </td>
                     <td class="px-4 py-3">{{ $c->due_on->isToday() ? 'Hoje' : $c->due_on->format('d/m/Y') }}</td>
-                    <td class="px-4 py-3"><span class="badge badge-{{ $badgeMap[$s] }}"><span class="dot" aria-hidden="true"></span>{{ $c->statusLabel() }}</span></td>
+                    <td class="px-4 py-3">@if ($s === 'paga')<span class="badge badge-stamp">@include('partials.icon', ['name' => 'tick', 'class' => 'size-3']) Quitado</span>@else<span class="badge badge-{{ $badgeMap[$s] }}"><span class="dot" aria-hidden="true"></span>{{ $c->statusLabel() }}</span>@endif</td>
                     <td class="whitespace-nowrap px-4 py-3 text-right"><a href="{{ route('charges.show', $c) }}" class="font-semibold underline underline-offset-4 hover:text-success">Abrir ficha<span class="sr-only"> {{ $c->code() }}</span></a></td>
                 </tr>
             @endforeach
@@ -89,7 +84,7 @@
         @foreach ($charges as $c)
             @php $s = $c->statusNow(); @endphp
             <li><a href="{{ route('charges.show', $c) }}" class="block rounded-lg border border-border bg-card p-4" style="box-shadow: var(--shadow-card)">
-                <span class="flex items-center justify-between gap-2 pb-3"><span class="font-mono text-xs font-bold">{{ $c->code() }}@if ($c->isInstallment()) · {{ $c->installments_count }}x @endif</span><span class="badge badge-{{ $badgeMap[$s] }}"><span class="dot" aria-hidden="true"></span>{{ $c->statusLabel() }}</span></span>
+                <span class="flex items-center justify-between gap-2 pb-3"><span class="font-mono text-xs font-bold">{{ $c->code() }}@if ($c->isInstallment()) · {{ $c->installments_count }}x @endif</span>@if ($s === 'paga')<span class="badge badge-stamp">@include('partials.icon', ['name' => 'tick', 'class' => 'size-3']) Quitado</span>@else<span class="badge badge-{{ $badgeMap[$s] }}"><span class="dot" aria-hidden="true"></span>{{ $c->statusLabel() }}</span>@endif</span>
                 <span class="block border-t border-border pt-3">
                     <span class="money block text-3xl {{ $s === 'paga' ? 'text-success' : ($s === 'expirada' ? 'text-destructive' : '') }}">{{ $c->amount() }}</span>
                     @if ($c->paidCents() > 0 && $c->remainingCents() > 0)
@@ -103,4 +98,5 @@
     </ul>
     <div class="mt-4">{{ $charges->links() }}</div>
 @endif
+@include('charges._modal')
 @endsection
