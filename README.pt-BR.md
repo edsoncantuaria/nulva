@@ -79,7 +79,7 @@ Abra `http://127.0.0.1:8000`. Conta de demonstração criada pelo seed (só no s
 | Ficha com QR, copia-e-cola (BR Code EMV + CRC16) e link público | `/cobrancas/{id}` e `/p/{token}` |
 | Parcelar na criação (2 a 12x, vencimentos mensais, QR por parcela) | `/cobrancas/nova` |
 | Pagar uma parcela ou "Pagar parte" (metade ou valor livre) com QR próprio; ver pago/falta | `/p/{token}` |
-| Simular pagamento (valor exato, divergente ou por parcela) | botão na ficha (modo demo) |
+| Simular pagamento (valor exato, divergente ou por parcela) | seção recolhida na ficha (modo demo) |
 | Chave Pix do lojista (CPF, CNPJ, e-mail, telefone ou aleatória) | `/configuracoes` |
 | Conferir avisos e aceitar diferença de valor com confirmação | `/conferencia` |
 | Importar extrato OFX/CSV com prévia e casamento sugerido | `/conferencia` → Importar extrato |
@@ -88,7 +88,7 @@ Abra `http://127.0.0.1:8000`. Conta de demonstração criada pelo seed (só no s
 
 ## O que faz
 
-- **Nova cobrança** com valor em reais (`1.250,50`), descrição, pagador e vencimento; pré-visualização ao vivo da ficha.
+- **Nova cobrança** em janela modal (também aberta por `/cobrancas/nova`), com valor em reais (`1.250,50`), descrição, pagador e vencimento; prévia ao vivo da ficha recolhível.
 - **Ficha de cobrança** com QR grande, código copia-e-cola (BR Code estático EMV com CRC16 conferido), andamento (criada, aguardando, paga) e link público para o pagador (`/p/{token}`).
 - **Estados**: `aberta`, `parcial`, `paga`, `expirada`. Transições testadas: aberta → paga ou expirada, expirada ainda aceita pagamento tardio, paga é final e idempotente.
 - **Parcelamento**: 2 a 12 parcelas; o valor é dividido em centavos e a sobra vai para a última parcela; vencimentos mensais a partir da data informada. Cada parcela tem `txid`, QR/copia-e-cola e estado próprios, e a baixa de uma parcela não mexe nas outras.
