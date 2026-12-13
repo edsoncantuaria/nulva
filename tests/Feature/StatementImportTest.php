@@ -233,4 +233,103 @@ class StatementImportTest extends TestCase
         $preview = session('statement_preview');
         $this->assertSame('sem_cobranca', $preview['lines'][0]['confidence']);
     }
+
+    public function test_report_shows_bank_only_sales_only_and_difference_and_exports_csv(): void
+    {
+        $matched = $this->makeCharge(2500, 'Marina Costa', now()->addDay()->toDateString());
+        $salesOnly = $this->makeCharge(7000, 'Sem Lancamento', now()->addDays(3)->toDateString());
+        $content = $this->ofx(
+            $this->stmt('CREDIT', '20260401', '25.00', 'R1', 'PIX MARINA COSTA')
+            .$this->stmt('CREDIT', '20260402', '99.00', 'R2', 'PIX CLIENTE AVULSO')
+        );
+
+        $this->actingAs($this->user)
+            ->post(route('statement.preview'), ['statement' => UploadedFile::fake()->createWithContent('extrato.ofx', $content)])
+            ->assertRedirect(route('statement.show'));
+
+        $report = session('statement_preview')['report'];
+        $this->assertSame(1, $report['matched_count']);
+        $this->assertSame(1, $report['bank_only_count']);
+        $this->assertSame(9900, $report['bank_only_total_cents']);
+        $this->assertSame(1, $report['sales_only_count']);
+        $this->assertSame($salesOnly->id, $report['sales_only'][0]['id']);
+        $this->assertSame(12400 - 9500, $report['difference_cents']);
+
+        $this->actingAs($this->user)->get(route('statement.show'))
+            ->assertOk()
+            ->assertSee('Relatório da conciliação')
+            ->assertSee('Só no banco')
+            ->assertSee('Só nas vendas')
+            ->assertSee('Diferença total');
+
+        $csv = $this->actingAs($this->user)->get(route('statement.report'))->assertOk()->streamedContent();
+        $this->assertStringContainsString('Só no banco', $csv);
+        $this->assertStringContainsString('Só nas vendas', $csv);
+        $this->assertStringContainsString('Diferença total', $csv);
+        $this->assertSame(Charge::OPEN, $matched->fresh()->status);
+    }
+
+    public function test_not_a_sale_marking_skips_line_on_apply(): void
+    {
+        $charge = $this->makeCharge(2500, 'Marina Costa', now()->addDay()->toDateString());
+        $content = $this->ofx($this->stmt('CREDIT', '20260401', '25.00', 'NS1', 'PIX MARINA COSTA'));
+
+        $this->actingAs($this->user)->post(route('statement.preview'), ['statement' => UploadedFile::fake()->createWithContent('a.ofx', $content)]);
+        $this->actingAs($this->user)
+            ->post(route('statement.apply'), ['lines' => [0], 'mark' => [0 => 'nao_e_venda']])
+            ->assertRedirect(route('reconciliation.index'));
+
+        $this->assertSame(Charge::OPEN, $charge->fresh()->status);
+        $this->assertDatabaseMissing('payment_events', ['event_id' => 'stmt:NS1']);
+    }
+
+    public function test_split_credit_between_two_charges_when_sum_matches(): void
+    {
+        $a = $this->makeCharge(2500, 'Marina Costa', now()->addDay()->toDateString());
+        $b = $this->makeCharge(7500, 'Bruno Tavares', now()->addDays(2)->toDateString());
+        $content = $this->ofx($this->stmt('CREDIT', '20260401', '100.00', 'SP1', 'PIX PAGAMENTO CONJUNTO'));
+
+        $this->actingAs($this->user)->post(route('statement.preview'), ['statement' => UploadedFile::fake()->createWithContent('a.ofx', $content)]);
+        $this->assertSame('sem_cobranca', session('statement_preview')['lines'][0]['confidence']);
+
+        $this->actingAs($this->user)
+            ->post(route('statement.apply'), ['lines' => [0], 'split' => [0 => [$a->id, $b->id]]])
+            ->assertRedirect(route('reconciliation.index'));
+
+        $this->assertSame(Charge::PAID, $a->fresh()->status);
+        $this->assertSame(Charge::PAID, $b->fresh()->status);
+        $this->assertDatabaseHas('payment_events', ['event_id' => 'stmt:SP1:'.$a->id, 'result' => 'casou']);
+        $this->assertDatabaseHas('payment_events', ['event_id' => 'stmt:SP1:'.$b->id, 'result' => 'casou']);
+    }
+
+    public function test_split_with_wrong_sum_applies_nothing(): void
+    {
+        $a = $this->makeCharge(2500, 'Marina Costa', now()->addDay()->toDateString());
+        $b = $this->makeCharge(7500, 'Bruno Tavares', now()->addDays(2)->toDateString());
+        $content = $this->ofx($this->stmt('CREDIT', '20260401', '90.00', 'SP2', 'PIX PAGAMENTO CONJUNTO'));
+
+        $this->actingAs($this->user)->post(route('statement.preview'), ['statement' => UploadedFile::fake()->createWithContent('a.ofx', $content)]);
+        $this->actingAs($this->user)->post(route('statement.apply'), ['lines' => [0], 'split' => [0 => [$a->id, $b->id]]]);
+
+        $this->assertSame(Charge::OPEN, $a->fresh()->status);
+        $this->assertSame(Charge::OPEN, $b->fresh()->status);
+        $this->assertSame(0, PaymentEvent::where('event_id', 'like', 'stmt:SP2%')->count());
+    }
+
+    public function test_tolerance_fields_suggest_near_amount_charge(): void
+    {
+        $charge = $this->makeCharge(2500, 'Marina Costa', now()->addDays(2)->toDateString());
+        $content = $this->ofx($this->stmt('CREDIT', now()->format('Ymd'), '24.90', 'TOL1', 'PIX MARINA'));
+
+        $this->actingAs($this->user)->post(route('statement.preview'), [
+            'statement' => UploadedFile::fake()->createWithContent('a.ofx', $content),
+            'tolerance_days' => 5,
+            'tolerance_amount' => '0,50',
+        ])->assertRedirect(route('statement.show'));
+
+        $preview = session('statement_preview');
+        $this->assertSame('provavel', $preview['lines'][0]['confidence']);
+        $this->assertSame($charge->id, $preview['lines'][0]['charge']['id']);
+        $this->assertSame(50, $preview['report']['tolerance_cents']);
+    }
 }

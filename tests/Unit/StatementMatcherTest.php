@@ -136,4 +136,42 @@ class StatementMatcherTest extends TestCase
         $this->assertSame(1, $matches[1]['match']->charge['id']);
         $this->assertNotSame(MatchResult::STRONG, $matches[0]['match']->confidence);
     }
+
+    public function test_near_amount_within_tolerances_is_probable(): void
+    {
+        $matches = (new Matcher)->match(
+            [$this->line(2490, 'PIX MARINA', '2026-04-08', 'e1')],
+            [$this->charge(1, 1, 2500, 'Marina', '2026-04-10', 'TX1')],
+            [],
+            toleranceDays: 5,
+            toleranceCents: 50,
+        );
+
+        $this->assertSame(MatchResult::PROBABLE, $matches[0]['match']->confidence);
+        $this->assertSame(10, $matches[0]['match']->charge['amount_diff_cents']);
+        $this->assertSame(2, $matches[0]['match']->charge['date_diff_days']);
+    }
+
+    public function test_near_amount_outside_date_tolerance_is_not_suggested(): void
+    {
+        $matches = (new Matcher)->match(
+            [$this->line(2490, 'PIX MARINA', '2026-03-01', 'e1')],
+            [$this->charge(1, 1, 2500, 'Marina', '2026-04-10', 'TX1')],
+            [],
+            toleranceDays: 5,
+            toleranceCents: 50,
+        );
+
+        $this->assertSame(MatchResult::NONE, $matches[0]['match']->confidence);
+    }
+
+    public function test_near_amount_without_amount_tolerance_is_not_suggested(): void
+    {
+        $matches = (new Matcher)->match(
+            [$this->line(2490, 'PIX MARINA', '2026-04-09', 'e1')],
+            [$this->charge(1, 1, 2500, 'Marina', '2026-04-10', 'TX1')],
+        );
+
+        $this->assertSame(MatchResult::NONE, $matches[0]['match']->confidence);
+    }
 }

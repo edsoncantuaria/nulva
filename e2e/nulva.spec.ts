@@ -258,6 +258,10 @@ test('importar extrato OFX e CSV, aplicar com modal e ver cobrança paga', async
     await expect(page.getByText('Prévia do extrato')).toBeVisible();
     await expect(page.getByText('Forte').first()).toBeVisible();
     await expect(page.getByText('Ambíguo').first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Relatório da conciliação' })).toBeVisible();
+    await expect(page.getByText('Só no banco').first()).toBeVisible();
+    await expect(page.getByText('Diferença total').first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Baixar relatório CSV' })).toBeVisible();
     await axe(page, 'previa-extrato');
     await page.screenshot({ path: `${shots2}/previa-extrato-ofx.png`, fullPage: true });
 
@@ -267,7 +271,7 @@ test('importar extrato OFX e CSV, aplicar com modal e ver cobrança paga', async
         const options = await ambSelect.locator('option').all();
         if (options.length > 1) {
             await page.locator('td:has(select[name="choice[2]"]) .ui-select-btn').click();
-            await page.locator('.ui-select-list [role="option"]').nth(1).click();
+            await page.locator('td:has(select[name="choice[2]"]) .ui-select-list [role="option"]').nth(1).click();
         }
         await page.locator('#line-2').check();
     }
