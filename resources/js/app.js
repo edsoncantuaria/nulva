@@ -44,6 +44,58 @@ Alpine.data('copyCode', (text) => ({
     },
 }));
 
+// Menu "…" de ações secundárias (teclado: setas, Esc, Tab).
+Alpine.data('actionMenu', () => ({
+    open: false,
+    items() { return Array.from(this.$refs.panel.querySelectorAll('[role="menuitem"]')); },
+    toggle() {
+        this.open = !this.open;
+        if (this.open) this.$nextTick(() => this.items()[0]?.focus());
+    },
+    close(focus = false) {
+        this.open = false;
+        if (focus) this.$refs.trigger.focus();
+    },
+    move(step) {
+        const list = this.items();
+        if (!list.length) return;
+        const at = list.indexOf(document.activeElement);
+        list[(at + step + list.length) % list.length].focus();
+    },
+}));
+
+// Modal de nova cobrança: abre por evento, por ?nova=1 ou quando a validação volta com erro.
+Alpine.data('chargeModal', (startOpen) => ({
+    open: !!startOpen,
+    preview: false,
+    init() {
+        if (this.open) this.$nextTick(() => this.focusFirst());
+    },
+    show() {
+        this.open = true;
+        this.$nextTick(() => this.focusFirst());
+    },
+    hide() {
+        this.open = false;
+        if (new URL(location.href).searchParams.has('nova')) {
+            const url = new URL(location.href);
+            url.searchParams.delete('nova');
+            history.replaceState(null, '', url);
+        }
+    },
+    focusFirst() { document.getElementById('amount')?.focus(); },
+    trap(event) {
+        const card = document.getElementById('nova-cobranca-modal');
+        if (!card) return;
+        const focusable = Array.from(card.querySelectorAll('a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), [tabindex]:not([tabindex="-1"])')).filter((el) => el.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    },
+}));
+
 // Pré-visualização ao vivo da nova cobrança.
 Alpine.data('newCharge', (init) => ({
     amount: init.amount || '',
