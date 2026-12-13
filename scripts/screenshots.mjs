@@ -86,7 +86,7 @@ async function run() {
   // nova cobranca
   await page.goto(base + '/cobrancas/nova', { waitUntil: 'networkidle' });
   await page.getByLabel('Valor da cobrança').fill('180,00');
-  await page.getByLabel('Descrição').fill('Consultoria de design');
+  await page.getByLabel('Descrição', { exact: true }).fill('Consultoria de design');
   await page.getByLabel('Nome do pagador').fill('Marina Costa');
   await page.waitForTimeout(300);
   await snap(page, 'nova-cobranca');
@@ -109,11 +109,12 @@ async function run() {
   // recibo: cria + simula pagamento
   await page.goto(base + '/cobrancas/nova', { waitUntil: 'networkidle' });
   await page.getByLabel('Valor da cobrança').fill('25,00');
-  await page.getByLabel('Descrição').fill('Aula avulsa');
+  await page.getByLabel('Descrição', { exact: true }).fill('Aula avulsa');
   await page.getByLabel('Nome do pagador').fill('João Silva');
   await page.getByRole('button', { name: 'Gerar ficha' }).click();
   await page.waitForURL(/\/cobrancas\/\d+/);
   await page.waitForLoadState('networkidle');
+  await page.getByText('Simular pagamento (demo)').click();
   const sim = page.getByRole('button', { name: 'Pagar o valor exato' });
   await sim.click();
   await page.waitForLoadState('networkidle');
@@ -132,18 +133,22 @@ async function run() {
   await page.getByRole('button', { name: 'Parcelado' }).click();
   await page.getByRole('button', { name: /Número de parcelas/ }).click();
   await page.getByRole('option', { name: '3x' }).click();
-  await page.getByLabel('Descrição').fill('Projeto de identidade visual');
+  await page.getByLabel('Descrição', { exact: true }).fill('Projeto de identidade visual');
   await page.getByLabel('Nome do pagador').fill('Beatriz Rocha');
   await page.waitForTimeout(300);
+  await page.getByRole('button', { name: /Prévia ao vivo/ }).click();
+  await page.waitForTimeout(200);
   await snap(page, 'nova-cobranca-parcelada');
   await page.getByRole('button', { name: 'Gerar ficha' }).click();
   await page.waitForURL(/\/cobrancas\/\d+/);
   await page.waitForLoadState('networkidle');
   await page.waitForTimeout(300);
-  const whats = await page.getByRole('link', { name: 'Compartilhar por WhatsApp' }).getAttribute('href');
+  await page.getByRole('button', { name: 'Mais ações da cobrança' }).click();
+  const whats = await page.getByRole('menuitem', { name: 'Compartilhar por WhatsApp' }).getAttribute('href');
   const publicPath = decodeURIComponent(whats ?? '').match(/\/p\/[A-Za-z0-9]+/)?.[0];
   if (!publicPath) throw new Error('Link público da cobrança parcelada não encontrado');
   await snap(page, 'ficha-parcelada');
+  await page.keyboard.press('Escape');
 
   await page.goto(base + publicPath, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: /Simular pagamento deste QR/ }).click();
@@ -190,13 +195,14 @@ async function run() {
   await p.goto(base + '/cobrancas/nova', { waitUntil: 'networkidle' });
   await frame(500);
   await p.getByLabel('Valor da cobrança').fill('120,00');
-  await p.getByLabel('Descrição').fill('Revisão de texto');
+  await p.getByLabel('Descrição', { exact: true }).fill('Revisão de texto');
   await p.getByLabel('Nome do pagador').fill('Carlos Nogueira');
   await frame(700);
   await p.getByRole('button', { name: 'Gerar ficha' }).click();
   await p.waitForURL(/\/cobrancas\/\d+/);
   await p.waitForLoadState('networkidle');
   await frame(900);
+  await p.getByText('Simular pagamento (demo)').click();
   await p.getByRole('button', { name: 'Pagar o valor exato' }).click();
   await p.waitForLoadState('networkidle');
   await frame(1200);

@@ -46,11 +46,13 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
     await page.getByLabel('Repita a senha').fill('senha12345');
     await page.getByLabel(/Entendo que é uma demonstração/).check();
     await page.getByRole('button', { name: 'Criar conta' }).click();
-    await expect(page).toHaveURL(/\/cobrancas\/nova$/);
+    await expect(page).toHaveURL(/\/cobrancas\?nova=1$/);
+    await expect(page.getByRole('dialog', { name: 'Nova cobrança' })).toBeVisible();
 
-    // Prévia ao vivo
+    // Prévia ao vivo (recolhida por padrão)
+    await page.getByRole('button', { name: /Prévia ao vivo/ }).click();
     await page.getByLabel('Valor da cobrança').fill('1.250,50');
-    await page.getByLabel('Descrição').fill('Identidade visual');
+    await page.getByLabel('Descrição', { exact: true }).fill('Identidade visual');
     await page.getByLabel('Nome do pagador').fill('Bruno Tavares');
     await expect(page.getByText('R$ 1.250,50').first()).toBeVisible();
     await expect(page.getByText('Identidade visual').first()).toBeVisible();
@@ -68,6 +70,7 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(payload);
 
     // Pagamento de valor diferente fica pendente
+    await page.getByText('Simular pagamento (demo)').click();
     await page.getByRole('button', { name: 'Pagar valor diferente' }).click();
     await expect(page.getByText('Aguardando pagamento').first()).toBeVisible();
     await page.goto('/conferencia');
@@ -84,6 +87,7 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
     await page.goto('/cobrancas');
     await expect(page.getByText('Parcialmente paga', { exact: true }).first()).toBeVisible();
     await page.getByRole('link', { name: /Abrir ficha/ }).first().click();
+    await page.getByText('Simular pagamento (demo)').click();
     await page.getByRole('button', { name: 'Pagar o valor exato' }).click();
     await expect(page.getByText('Quitado').first()).toBeVisible();
 
@@ -99,9 +103,11 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
     await expect(receipt.getByText('Recibo de demonstração')).toBeVisible();
 
     // Nova cobrança e exclusão com modal do sistema
-    await page.goto('/cobrancas/nova');
+    await page.goto('/cobrancas');
+    await page.getByRole('link', { name: 'Nova cobrança' }).first().click();
+    await expect(page.getByRole('dialog', { name: 'Nova cobrança' })).toBeVisible();
     await page.getByLabel('Valor da cobrança').fill('30');
-    await page.getByLabel('Descrição').fill('Teste de exclusão');
+    await page.getByLabel('Descrição', { exact: true }).fill('Teste de exclusão');
     await page.getByLabel('Nome do pagador').fill('Fulano');
     await page.getByRole('button', { name: 'Gerar ficha' }).click();
     await page.getByRole('button', { name: 'Apagar cobrança' }).click();
@@ -115,7 +121,8 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
 
     // Recibo em PDF e CSV
     await page.goto('/recebidos');
-    const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: /PDF de NV-0001/ }).click()]);
+    await page.getByRole('button', { name: 'Mais ações de NV-0001' }).click();
+    const [pdf] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: /PDF de NV-0001/ }).click()]);
     expect(pdf.suggestedFilename()).toBe('recibo-NV-0001.pdf');
     const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Exportar CSV' }).click()]);
     expect(csv.suggestedFilename()).toMatch(/^nulva-recebidos-mes-\d{8}\.csv$/);
@@ -123,7 +130,8 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
     // Duplicar
     await page.goto('/cobrancas');
     await page.getByRole('link', { name: /Abrir ficha NV-0001/ }).click();
-    await page.getByRole('button', { name: 'Duplicar' }).click();
+    await page.getByRole('button', { name: 'Mais ações da cobrança' }).click();
+    await page.getByRole('menuitem', { name: 'Duplicar' }).click();
     await expect(page.getByRole('heading', { name: /Cobrança NV-0003/ })).toBeVisible();
 
     // Configurações: conta, senha errada, apagar conta com modal
@@ -302,4 +310,72 @@ test('importar extrato OFX e CSV, aplicar com modal e ver cobrança paga', async
         expect(overflow2, `${name} previa overflow`).toBeLessThanOrEqual(1);
         await page.screenshot({ path: `${shots2}/${name}.png`, fullPage: true });
     }
+});
+
+
+test('clean UX: KPI de vencidas clicável, modal de criar, menu "…" e demo recolhida', async ({ page }) => {
+    guardNativeDialogs(page);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await login(page);
+
+    // Só "Vencidas" é KPI; vira filtro ao clicar
+    const overdue = page.getByRole('link', { name: /^Vencidas · \d+/ });
+    await expect(overdue).toBeVisible();
+    await expect(page.locator('dl.ficha')).toHaveCount(0);
+    await overdue.click();
+    await expect(page).toHaveURL(/filtro=vencidas/);
+    await expect(page.getByRole('navigation', { name: 'Filtrar cobranças' }).getByRole('link', { name: 'Vencidas' })).toHaveAttribute('aria-current', 'page');
+
+    // Modal de criar: abre pelo botão, fecha com Esc, volta o foco e reabre por /cobrancas/nova
+    await page.goto('/cobrancas');
+    const dialog = page.getByRole('dialog', { name: 'Nova cobrança' });
+    await expect(dialog).toBeHidden();
+    await page.getByRole('link', { name: 'Nova cobrança' }).first().click();
+    await expect(dialog).toBeVisible();
+    await expect(page.getByLabel('Valor da cobrança')).toBeFocused();
+    await expect(page.locator('#previa-ao-vivo')).toBeHidden();
+    await page.getByRole('button', { name: /Prévia ao vivo/ }).click();
+    await expect(page.locator('#previa-ao-vivo')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await page.goto('/cobrancas/nova');
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(dialog).toBeHidden();
+
+    // Validação no servidor reabre o modal com a mensagem
+    await page.getByRole('link', { name: 'Nova cobrança' }).first().click();
+    await dialog.getByLabel('Valor da cobrança').fill('0');
+    await dialog.getByLabel('Descrição', { exact: true }).fill('Teste de validação');
+    await dialog.getByLabel('Nome do pagador').fill('Fulano');
+    await dialog.getByRole('button', { name: 'Gerar ficha' }).click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('.field-error').first()).toBeVisible();
+
+    // Seletor próprio de parcelas (sem <select> visível) dentro do modal
+    await dialog.getByRole('button', { name: 'Parcelado' }).click();
+    await dialog.getByRole('button', { name: /Número de parcelas/ }).click();
+    await page.getByRole('option', { name: '4x' }).click();
+    await expect(dialog.getByRole('button', { name: /Número de parcelas: 4x/ })).toBeVisible();
+    expect(await page.locator('select:visible').count()).toBe(0);
+
+    // Selo "Quitado" na linha das pagas
+    await page.goto('/cobrancas?filtro=pagas');
+    await expect(page.locator('tbody .badge-stamp').first()).toContainText('Quitado');
+
+    // Detalhe: 1 primário + menu "…"; simulação recolhida
+    await page.goto('/cobrancas?filtro=abertas');
+    await page.getByRole('row').filter({ hasText: 'Aguardando' }).first().getByRole('link', { name: /Abrir ficha/ }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-size', '17px');
+    await expect(page.getByRole('button', { name: 'Copiar link para o pagador' })).toHaveCount(1);
+    await expect(page.getByRole('menuitem', { name: 'Duplicar' })).toBeHidden();
+    await page.getByRole('button', { name: 'Mais ações da cobrança' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Compartilhar por WhatsApp' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Duplicar' })).toBeVisible();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menuitem', { name: 'Duplicar' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Pagar o valor exato' })).toBeHidden();
+    await page.getByText('Simular pagamento (demo)').click();
+    await expect(page.getByRole('button', { name: 'Pagar o valor exato' })).toBeVisible();
 });

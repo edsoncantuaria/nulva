@@ -24,12 +24,13 @@ test('parcelamento, pagamento de parcela, pagamento parcial (metade), resto e re
 
     // 1. Criar cobrança parcelada em 3x
     await page.goto('/cobrancas/nova');
+    await expect(page.getByRole('dialog', { name: 'Nova cobrança' })).toBeVisible();
     await page.getByLabel('Valor da cobrança').fill('300,00');
     await page.getByRole('button', { name: 'Parcelado' }).click();
     await page.getByRole('button', { name: /Número de parcelas/ }).click();
     await page.getByRole('option', { name: '3x' }).click();
     await expect(page.getByText('3x de R$ 100,00').first()).toBeVisible();
-    await page.getByLabel('Descrição').fill('Projeto parcelado E2E');
+    await page.getByLabel('Descrição', { exact: true }).fill('Projeto parcelado E2E');
     await page.getByLabel('Nome do pagador').fill('Beatriz Rocha');
     await page.getByRole('button', { name: 'Gerar ficha' }).click();
 
@@ -39,7 +40,8 @@ test('parcelamento, pagamento de parcela, pagamento parcial (metade), resto e re
     await axe(page, 'dono-parcelada');
 
     // Extrai o link público da ficha a partir do link de compartilhamento por WhatsApp
-    const wa = await page.getByRole('link', { name: 'Compartilhar por WhatsApp' }).getAttribute('href');
+    await page.getByRole('button', { name: 'Mais ações da cobrança' }).click();
+    const wa = await page.getByRole('menuitem', { name: 'Compartilhar por WhatsApp' }).getAttribute('href');
     const publicPath = decodeURIComponent(wa ?? '').match(/\/p\/[A-Za-z0-9]+/)?.[0] ?? null;
     expect(publicPath).toBeTruthy();
 
