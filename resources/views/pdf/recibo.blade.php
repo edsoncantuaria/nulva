@@ -6,8 +6,8 @@
 <style>
     @page { margin: 28px; }
     body { font-family: 'DejaVu Sans', sans-serif; color: #12251E; font-size: 11px; }
-    .box { border: 1px solid #CFD3C6; border-top: 4px solid #0A5C47; border-radius: 8px; }
-    .topo { padding: 12px 16px; border-bottom: 2px dashed #CFD3C6; }
+    .box { border: 1px solid #E3E6EA; border-top: 4px solid #0B5C46; border-radius: 6px; }
+    .topo { padding: 12px 16px; border-bottom: 2px dashed #E3E6EA; }
     .titulo { color: #0A4A3A; font-weight: bold; letter-spacing: 1px; font-size: 10px; }
     .topo span { float: right; color: #46594F; font-weight: normal; }
     .valor-l { text-align: center; margin-top: 22px; font-size: 9px; letter-spacing: 1px; color: #46594F; }
@@ -19,7 +19,7 @@
     td.l { color: #46594F; width: 40%; }
     td.r { text-align: right; font-weight: bold; }
     .tx { font-family: 'DejaVu Sans Mono', monospace; font-size: 8px; word-break: break-all; }
-    .nota { border-top: 1px solid #CFD3C6; padding: 10px 16px; font-size: 8px; color: #46594F; }
+    .nota { border-top: 1px solid #E3E6EA; padding: 10px 16px; font-size: 8px; color: #46594F; }
 </style>
 </head>
 <body>
