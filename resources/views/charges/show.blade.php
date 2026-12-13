@@ -8,15 +8,23 @@
 @endphp
 <a href="{{ route('charges.index') }}" class="text-sm text-muted-foreground underline underline-offset-4">Cobranças</a>
 <div class="mt-2 flex flex-wrap items-end justify-between gap-3">
-    <div><p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Ficha de cobrança</p><h1 class="text-3xl font-bold tracking-tight">Cobrança {{ $charge->code() }}</h1></div>
-    <div class="flex flex-wrap gap-2">
-        <button type="button" x-data="copyCode(@js(route('public.ficha', $charge->public_token)))" @click="copy()" class="btn btn-outline">@include('partials.icon', ['name' => 'link', 'class' => 'size-4']) <span x-text="done ? 'Link copiado' : 'Copiar link para o pagador'">Copiar link para o pagador</span></button>
-        <a href="https://wa.me/?text={{ rawurlencode(($now === 'paga' ? 'Recibo' : 'Cobrança').' '.$charge->code().' de '.auth()->user()->merchant_name.': '.route($now === 'paga' ? 'public.recibo' : 'public.ficha', $charge->public_token)) }}" target="_blank" rel="noopener" class="btn btn-outline">@include('partials.icon', ['name' => 'share', 'class' => 'size-4']) Compartilhar por WhatsApp</a>
-        <form method="POST" action="{{ route('charges.duplicate', $charge) }}">@csrf<button class="btn btn-outline">@include('partials.icon', ['name' => 'copy', 'class' => 'size-4']) Duplicar</button></form>
+    <div><p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Ficha de cobrança</p><h1 class="page-title">Cobrança {{ $charge->code() }}</h1></div>
+    <div class="flex items-center gap-2">
         @if ($now === 'paga')
-            <a href="{{ route('public.recibo.pdf', $charge->public_token) }}" class="btn btn-primary">@include('partials.icon', ['name' => 'download', 'class' => 'size-4']) Baixar recibo (PDF)</a>
-            <a href="{{ route('public.recibo', $charge->public_token) }}" class="btn btn-outline" target="_blank" rel="noopener">Abrir recibo</a>
+            <a href="{{ route('public.recibo', $charge->public_token) }}" class="btn btn-primary" target="_blank" rel="noopener">@include('partials.icon', ['name' => 'receipt', 'class' => 'size-4']) Abrir recibo</a>
+        @else
+            <button type="button" x-data="copyCode(@js(route('public.ficha', $charge->public_token)))" @click="copy()" class="btn btn-primary">@include('partials.icon', ['name' => 'link', 'class' => 'size-4']) <span x-text="done ? 'Link copiado' : 'Copiar link para o pagador'">Copiar link para o pagador</span></button>
         @endif
+        <x-menu label="Mais ações da cobrança">
+            @if ($now === 'paga')
+                <button type="button" role="menuitem" class="menu-item" x-data="copyCode(@js(route('public.ficha', $charge->public_token)))" @click="copy()">@include('partials.icon', ['name' => 'link', 'class' => 'size-4']) <span x-text="done ? 'Link copiado' : 'Copiar link para o pagador'">Copiar link para o pagador</span></button>
+            @endif
+            <a role="menuitem" href="https://wa.me/?text={{ rawurlencode(($now === 'paga' ? 'Recibo' : 'Cobrança').' '.$charge->code().' de '.auth()->user()->merchant_name.': '.route($now === 'paga' ? 'public.recibo' : 'public.ficha', $charge->public_token)) }}" target="_blank" rel="noopener" class="menu-item">@include('partials.icon', ['name' => 'share', 'class' => 'size-4']) Compartilhar por WhatsApp</a>
+            <form method="POST" action="{{ route('charges.duplicate', $charge) }}">@csrf<button role="menuitem" class="menu-item">@include('partials.icon', ['name' => 'copy', 'class' => 'size-4']) Duplicar</button></form>
+            @if ($now === 'paga')
+                <a role="menuitem" href="{{ route('public.recibo.pdf', $charge->public_token) }}" class="menu-item">@include('partials.icon', ['name' => 'download', 'class' => 'size-4']) Baixar recibo (PDF)</a>
+            @endif
+        </x-menu>
     </div>
 </div>
 <div class="mt-4">@include('partials.demo-notice')</div>
@@ -27,7 +35,11 @@
 
     <div class="space-y-6">
         <section class="ficha p-5" aria-labelledby="andamento">
-            <h2 id="andamento" class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">Andamento</h2>
+            <div class="flex flex-wrap items-center gap-1" x-data="{ tip: false }">
+                <h2 id="andamento" class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">Andamento</h2>
+                <button type="button" @click="tip = !tip" :aria-expanded="tip" aria-controls="dica-carimbo" aria-label="Sobre o carimbo Quitado" class="inline-flex size-7 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground">@include('partials.icon', ['name' => 'info', 'class' => 'size-4'])</button>
+                <p id="dica-carimbo" x-show="tip" x-cloak class="basis-full text-sm text-muted-foreground">Quando o pagamento é confirmado, a ficha recebe o carimbo Quitado.</p>
+            </div>
             @if ($charge->paidCents() > 0 || $charge->isInstallment())
                 <div class="mt-4 rounded-md border border-border bg-sheet p-3.5">
                     <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
@@ -46,11 +58,10 @@
                 <li class="relative"><span class="absolute -left-[27px] top-1 size-3 rounded-full border-2 {{ $now === 'paga' ? 'border-success bg-success' : 'border-input bg-card' }}"></span>
                     <p class="font-semibold {{ $now === 'paga' ? 'text-success' : 'text-muted-foreground' }}">Pago (demo)</p><p class="text-sm text-muted-foreground">{{ $charge->paid_at ? $charge->paid_at->format('d/m/Y H:i').' · via '.($charge->paid_via === 'webhook' ? 'aviso do banco' : 'simulação') : 'Ainda não recebido' }}</p></li>
             </ol>
-            <p class="mt-5 text-sm text-muted-foreground">Quando o pagamento é confirmado, a ficha recebe o carimbo Quitado.</p>
         </section>
 
         @if ($charge->isInstallment() && $charge->installments->isNotEmpty())
-            <section class="ficha overflow-hidden" aria-labelledby="parcelas-dono">
+            <section class="ficha" aria-labelledby="parcelas-dono">
                 <div class="flex items-center justify-between border-b border-border px-5 py-4">
                     <h2 id="parcelas-dono" class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">Parcelas</h2>
                     <span class="font-mono text-xs text-muted-foreground">{{ $charge->installments->where('status', 'paga')->count() }}/{{ $charge->installments_count }} pagas</span>
@@ -73,12 +84,16 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="badge badge-{{ $badgeMap[$st] }}"><span class="dot" aria-hidden="true"></span>{{ $inst->statusLabel() }}</span>
                                 @if ($st === 'paga')
-                                    <a href="{{ route('public.installment.recibo', [$charge->public_token, $inst->number]) }}" target="_blank" rel="noopener" class="btn btn-outline h-11 px-3 text-xs">Recibo</a>
-                                    <a href="{{ route('public.installment.recibo.pdf', [$charge->public_token, $inst->number]) }}" class="btn btn-outline h-11 px-3 text-xs">PDF</a>
+                                    <a href="{{ route('public.installment.recibo', [$charge->public_token, $inst->number]) }}" target="_blank" rel="noopener" class="btn btn-outline h-9 min-h-0 px-3 text-xs">Recibo<span class="sr-only"> da parcela {{ $inst->number }}</span></a>
+                                    <x-menu label="Mais ações da parcela {{ $inst->number }}">
+                                        <a role="menuitem" href="{{ route('public.installment.recibo.pdf', [$charge->public_token, $inst->number]) }}" class="menu-item">@include('partials.icon', ['name' => 'download', 'class' => 'size-4']) Baixar PDF<span class="sr-only"> da parcela {{ $inst->number }}</span></a>
+                                    </x-menu>
                                 @elseif (config('nulva.demo'))
-                                    <form method="POST" action="{{ route('charges.installment.simulate', [$charge, $inst->number]) }}">@csrf
-                                        <button class="btn btn-outline h-11 px-3 text-xs">@include('partials.icon', ['name' => 'bolt', 'class' => 'size-3.5']) Simular parcela {{ $inst->number }}</button>
-                                    </form>
+                                    <x-menu label="Mais ações da parcela {{ $inst->number }}">
+                                        <form method="POST" action="{{ route('charges.installment.simulate', [$charge, $inst->number]) }}">@csrf
+                                            <button role="menuitem" class="menu-item">@include('partials.icon', ['name' => 'bolt', 'class' => 'size-4']) Simular parcela {{ $inst->number }} (demo)</button>
+                                        </form>
+                                    </x-menu>
                                 @endif
                             </div>
                         </li>
@@ -88,7 +103,7 @@
         @endif
 
         @if ($charge->payments->isNotEmpty())
-            <section class="ficha overflow-hidden" aria-labelledby="pags-dono">
+            <section class="ficha" aria-labelledby="pags-dono">
                 <div class="flex items-center justify-between border-b border-border px-5 py-4">
                     <h2 id="pags-dono" class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">Pagamentos recebidos</h2>
                     <span class="font-mono text-xs text-muted-foreground">{{ $charge->payments->count() }}</span>
@@ -103,9 +118,11 @@
                                     @if ($pay->installment) · Parcela {{ $pay->installment->number }}/{{ $charge->installments_count }} @endif
                                 </p>
                             </div>
-                            <div class="flex gap-1.5">
-                                <a href="{{ route('public.payment.recibo', [$charge->public_token, $pay->public_token]) }}" target="_blank" rel="noopener" class="btn btn-outline h-11 px-3 text-xs">Comprovante</a>
-                                <a href="{{ route('public.payment.recibo.pdf', [$charge->public_token, $pay->public_token]) }}" class="btn btn-outline h-11 px-3 text-xs">PDF</a>
+                            <div class="flex items-center gap-2">
+                                <a href="{{ route('public.payment.recibo', [$charge->public_token, $pay->public_token]) }}" target="_blank" rel="noopener" class="btn btn-outline h-9 min-h-0 px-3 text-xs">Recibo<span class="sr-only"> do pagamento de {{ $pay->amount() }}</span></a>
+                                <x-menu label="Mais ações do pagamento de {{ $pay->amount() }}">
+                                    <a role="menuitem" href="{{ route('public.payment.recibo.pdf', [$charge->public_token, $pay->public_token]) }}" class="menu-item">@include('partials.icon', ['name' => 'download', 'class' => 'size-4']) Baixar PDF<span class="sr-only"> do pagamento de {{ $pay->amount() }}</span></a>
+                                </x-menu>
                             </div>
                         </li>
                     @endforeach
@@ -125,14 +142,16 @@
             </section>
         @else
             @if (config('nulva.demo'))
-            <section class="ficha p-5" aria-labelledby="sim">
-                <h2 id="sim" class="font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">Simular pagamento (demo)</h2>
-                <p class="mt-2 text-sm text-muted-foreground">Nenhum dinheiro real: dispara o mesmo caminho do aviso de pagamento para testar a conferência.</p>
-                <div class="mt-4 flex flex-wrap gap-2">
-                    <form method="POST" action="{{ route('charges.simulate', $charge) }}">@csrf<button class="btn btn-primary">@include('partials.icon', ['name' => 'bolt', 'class' => 'size-4']) Pagar o valor exato</button></form>
-                    <form method="POST" action="{{ route('charges.simulate', $charge) }}">@csrf<input type="hidden" name="diferente" value="1"><button class="btn btn-outline">Pagar valor diferente</button></form>
+            <details class="ficha">
+                <summary class="flex list-none items-center justify-between px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-muted-foreground">Simular pagamento (demo)<span aria-hidden="true">+</span></summary>
+                <div class="border-t border-border p-5">
+                    <p class="text-sm text-muted-foreground">Nenhum dinheiro real: dispara o mesmo caminho do aviso de pagamento para testar a conferência.</p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <form method="POST" action="{{ route('charges.simulate', $charge) }}">@csrf<button class="btn btn-primary">@include('partials.icon', ['name' => 'bolt', 'class' => 'size-4']) Pagar o valor exato</button></form>
+                        <form method="POST" action="{{ route('charges.simulate', $charge) }}">@csrf<input type="hidden" name="diferente" value="1"><button class="btn btn-outline">Pagar valor diferente</button></form>
+                    </div>
                 </div>
-            </section>
+            </details>
             @endif
             @if ($charge->paidCents() === 0)
                 <form method="POST" action="{{ route('charges.destroy', $charge) }}" data-confirm="Apagar a cobrança {{ $charge->code() }}?" data-confirm-text="A ficha e o link do pagador deixam de funcionar. Isto não pode ser desfeito." data-confirm-label="Apagar cobrança" data-confirm-tone="danger">@csrf @method('DELETE')
