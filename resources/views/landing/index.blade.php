@@ -201,8 +201,8 @@
                     ['q' => 'O Nulva recebe o dinheiro por mim?', 'a' => 'Não. O Pix cairia direto na sua conta. O Nulva gera a ficha com QR e copia-e-cola e confere o aviso de pagamento contra a cobrança. Nesta demo a chave é fictícia.'],
                     ['q' => 'De onde vem o aviso de que o cliente pagou?', 'a' => 'De um webhook assinado (HMAC-SHA256) que seu banco ou PSP envia, ou da importação de um extrato OFX/CSV. Na demonstração você também pode simular pelo botão.'],
                     ['q' => 'E se o cliente pagar um valor diferente?', 'a' => 'A cobrança não vira paga sozinha. O aviso fica na Conferência como "valor diferente" e você decide se aceita.'],
-                    ['q' => 'Posso usar com dinheiro de verdade?', 'a' => 'Ainda não nesta versão de demonstração. A chave Pix da demo é fictícia e não há integração com PSP. Para uso real, fale sobre um piloto.'],
-                    ['q' => 'Meus dados ficam onde?', 'a' => 'Na sua instalação local (SQLite). O extrato importado é lido para montar a prévia e não é guardado. Não há telemetria.'],
+                    ['q' => 'Dá para usar com dinheiro de verdade?', 'a' => 'Ainda não nesta versão de demonstração. A chave Pix da demo é fictícia e não há integração com PSP. Para uso real, fale sobre um piloto.'],
+                    ['q' => 'Onde ficam os dados?', 'a' => 'Na sua instalação local (SQLite). O extrato importado é lido para montar a prévia e não é guardado. Não há telemetria.'],
                 ] as $item)
                 <details class="group border-b border-border py-4">
                     <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">{{ $item['q'] }}<span class="font-mono text-xl text-muted-foreground transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>

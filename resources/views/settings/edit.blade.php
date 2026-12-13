@@ -66,13 +66,13 @@
         </form>
     </x-card>
 
-    <x-card title="Apagar minha conta" id="risco" :danger="true">
+    <x-card title="Apagar conta" id="risco" :danger="true">
         <p class="text-muted-foreground">Ao apagar a conta, todas as cobranças emitidas, recibos e registros de conferência são removidos de forma permanente e não podem ser recuperados. Os links enviados aos pagadores deixam de funcionar.</p>
-        <form method="POST" action="{{ route('settings.destroy') }}" class="mt-5 space-y-4" data-confirm="Apagar sua conta para sempre?" data-confirm-text="Todas as cobranças, recibos e conferências serão removidos. Isto não pode ser desfeito." data-confirm-label="Apagar minha conta" data-confirm-tone="danger">@csrf @method('DELETE')
+        <form method="POST" action="{{ route('settings.destroy') }}" class="mt-5 space-y-4" data-confirm="Apagar sua conta para sempre?" data-confirm-text="Todas as cobranças, recibos e conferências serão removidos. Isto não pode ser desfeito." data-confirm-label="Apagar conta" data-confirm-tone="danger">@csrf @method('DELETE')
             <div class="max-w-xs"><label for="del_password" class="label">Digite sua senha para confirmar</label><input id="del_password" name="current_password" type="password" required autocomplete="current-password" class="field">
                 @if ($errors->has('current_password') && old('_form') === 'del')<p class="field-error">{{ $errors->first('current_password') }}</p>@endif</div>
             <input type="hidden" name="_form" value="del">
-            <div class="flex justify-end"><button class="btn btn-danger">Apagar minha conta</button></div>
+            <div class="flex justify-end"><button class="btn btn-danger">Apagar conta</button></div>
         </form>
     </x-card>
 </div>

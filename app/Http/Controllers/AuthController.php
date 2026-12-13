@@ -115,7 +115,7 @@ class AuthController extends Controller
         );
 
         if ($status !== PasswordBroker::PASSWORD_RESET) {
-            return back()->withErrors(['email' => 'Link inválido ou expirado. Peça um novo em "Esqueci a senha".'])->onlyInput('email');
+            return back()->withErrors(['email' => 'Link inválido ou expirado. Peça um novo em "Recuperar senha".'])->onlyInput('email');
         }
 
         return redirect()->route('login')->with('toast', 'Senha redefinida. Entre com a nova senha.');

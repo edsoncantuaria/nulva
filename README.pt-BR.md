@@ -223,7 +223,7 @@ Produto voltado ao Brasil: interface e mensagens em **português (pt-BR)**. O RE
 
 **E se o cliente pagar um valor diferente?** A cobrança não vira paga sozinha. O aviso fica na Conferência como "valor diferente" e você decide se aceita.
 
-**Posso usar com dinheiro de verdade?** Não nesta versão de demonstração. A chave Pix é fictícia e não há integração com PSP.
+**Dá para usar com dinheiro de verdade?** Não nesta versão de demonstração. A chave Pix é fictícia e não há integração com PSP.
 
 **O extrato é enviado para algum servidor?** Não: o arquivo é lido para montar a prévia e não é guardado.
 
