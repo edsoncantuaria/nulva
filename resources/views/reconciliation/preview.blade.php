@@ -5,7 +5,7 @@
 <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
         <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Conciliação</p>
-        <h1 class="text-3xl font-bold tracking-tight">Prévia do extrato</h1>
+        <h1 class="page-title">Prévia do extrato</h1>
         <p class="mt-1 text-sm text-muted-foreground">{{ $filename }}</p>
     </div>
     <a href="{{ route('statement.form') }}" class="btn btn-outline">Enviar outro arquivo</a>

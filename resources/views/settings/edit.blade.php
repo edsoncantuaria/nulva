@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', 'Configurações')
 @section('content')
-<h1 class="text-3xl font-bold tracking-tight">Configurações</h1>
+<h1 class="page-title">Configurações</h1>
 <div class="mt-6 grid max-w-3xl gap-6">
     <x-card title="Quem recebe" id="rec" text="Aparece no QR das próximas cobranças. Sem chave informada, usamos a chave fictícia de demonstração.">
         <form method="POST" action="{{ route('settings.update') }}" enctype="multipart/form-data" class="space-y-5">@csrf @method('PUT')

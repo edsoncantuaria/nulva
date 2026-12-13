@@ -3,7 +3,7 @@
 @section('content')
 @php use App\Support\Money; $diff = $received - $expected; @endphp
 <div class="flex flex-wrap items-end justify-between gap-3">
-    <div><p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">{{ now()->translatedFormat('d \d\e F \d\e Y') }}</p><h1 class="text-3xl font-bold tracking-tight">Conferência</h1></div>
+    <div><p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">{{ now()->translatedFormat('d \d\e F \d\e Y') }}</p><h1 class="page-title">Conferência</h1></div>
     <a href="{{ route('statement.form') }}" class="btn btn-outline">@include('partials.icon', ['name' => 'upload', 'class' => 'size-4']) Importar extrato</a>
 </div>
 <div class="mt-4">@include('partials.demo-notice')</div>
@@ -61,11 +61,6 @@
                 <p class="money text-4xl {{ $diff === 0 ? 'text-success' : '' }}">{{ ($diff > 0 ? '+ ' : ($diff < 0 ? '- ' : '')).Money::format(abs($diff)) }}</p>
                 <p class="mt-1 text-sm text-muted-foreground">{{ $pendingCount }} {{ $pendingCount === 1 ? 'recebimento pede' : 'recebimentos pedem' }} atenção.</p>
             </div>
-        </section>
-        <section aria-labelledby="hook" class="ficha p-5">
-            <h2 id="hook" class="font-bold">Aviso de pagamento (webhook)</h2>
-            <p class="mt-2 text-sm text-muted-foreground">Seu emissor envia <code class="font-mono text-xs">POST</code> assinado para este endereço. Detalhes e segredo em Configurações.</p>
-            <p class="mt-2 break-all rounded-md border border-border bg-sheet p-2 font-mono text-xs">{{ $webhookUrl }}</p>
         </section>
     </div>
 </div>

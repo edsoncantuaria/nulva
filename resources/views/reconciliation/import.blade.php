@@ -4,7 +4,7 @@
 <div class="flex flex-wrap items-end justify-between gap-3">
     <div>
         <p class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Conciliação</p>
-        <h1 class="text-3xl font-bold tracking-tight">Importar extrato</h1>
+        <h1 class="page-title">Importar extrato</h1>
     </div>
     <a href="{{ route('reconciliation.index') }}" class="btn btn-outline">Voltar à conferência</a>
 </div>

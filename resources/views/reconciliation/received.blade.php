@@ -3,7 +3,7 @@
 @section('content')
 @php use App\Support\Money; @endphp
 <div class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-3xl font-bold tracking-tight">Recebidos</h1>
+    <h1 class="page-title">Recebidos</h1>
     <div class="flex flex-wrap items-center gap-2">
         <nav aria-label="Período" class="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-sm bg-muted p-1">
             @foreach (['mes' => 'Este mês', 'passado' => 'Mês passado', 'tudo' => 'Tudo'] as $key => $label)
@@ -27,10 +27,10 @@
         <a href="{{ $period === 'tudo' ? route('charges.create') : route('received', ['periodo' => 'tudo']) }}" class="btn btn-primary mt-5">{{ $period === 'tudo' ? 'Gerar cobrança' : 'Ver tudo' }}</a>
     </div>
 @else
-    <div class="mt-6 overflow-hidden rounded-lg border border-border bg-card" style="box-shadow: var(--shadow-card)">
+    <div class="mt-6 rounded-lg border border-border bg-card" style="box-shadow: var(--shadow-card)">
         @foreach ($groups as $day => $items)
             @php $d = \Illuminate\Support\Carbon::parse($day); @endphp
-            <h2 class="flex items-center justify-between border-b border-border bg-muted px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider {{ ! $loop->first ? 'border-t' : '' }}">
+            <h2 class="flex items-center justify-between border-b border-border bg-muted px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider {{ ! $loop->first ? 'border-t' : 'rounded-t-lg' }}">
                 <span>{{ $d->isToday() ? 'Hoje · ' : '' }}{{ $d->translatedFormat('d M Y') }}</span><span>{{ Money::format((int) $items->sum('paid_amount_cents')) }}</span>
             </h2>
             <ul class="divide-y divide-border">
@@ -40,10 +40,12 @@
                         <span class="min-w-0 flex-1"><span class="block font-semibold">{{ $c->payer_name }}</span><span class="block truncate text-sm text-muted-foreground">{{ $c->description }}</span></span>
                         <span class="font-mono text-xs text-muted-foreground">{{ $c->paid_at->format('H:i') }}</span>
                         <span class="money w-28 text-right text-xl text-success">{{ Money::format((int) $c->paid_amount_cents) }}</span>
-                        <span class="flex gap-1.5">
+                        <span class="flex items-center gap-1.5">
                             @if ($c->status === 'paga')
-                                <a href="{{ route('public.recibo', $c->public_token) }}" target="_blank" rel="noopener" class="btn btn-outline h-11 px-3">Recibo<span class="sr-only"> de {{ $c->code() }}</span></a>
-                                <a href="{{ route('public.recibo.pdf', $c->public_token) }}" class="btn btn-outline h-11 px-3">PDF<span class="sr-only"> de {{ $c->code() }}</span></a>
+                                <a href="{{ route('public.recibo', $c->public_token) }}" target="_blank" rel="noopener" class="btn btn-outline h-9 min-h-0 px-3">Recibo<span class="sr-only"> de {{ $c->code() }}</span></a>
+                                <x-menu label="Mais ações de {{ $c->code() }}">
+                                    <a role="menuitem" href="{{ route('public.recibo.pdf', $c->public_token) }}" class="menu-item">@include('partials.icon', ['name' => 'download', 'class' => 'size-4']) Baixar PDF<span class="sr-only"> de {{ $c->code() }}</span></a>
+                                </x-menu>
                             @else
                                 <a href="{{ route('charges.show', $c) }}" class="btn btn-outline h-11 px-3">Parcial · ver ficha</a>
                             @endif

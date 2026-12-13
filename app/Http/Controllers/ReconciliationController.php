@@ -29,7 +29,6 @@ class ReconciliationController extends Controller
             'expected' => $expected,
             'received' => $received,
             'pendingCount' => $events->where('result', PaymentEvent::DIFFERENT)->count() + $events->where('result', PaymentEvent::UNKNOWN)->count(),
-            'webhookUrl' => route('webhooks.pix', $user->webhook_token),
         ]);
     }
 
