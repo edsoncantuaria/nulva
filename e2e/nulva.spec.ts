@@ -138,12 +138,12 @@ test('jornada completa: cadastro, cobrança, QR, diferença aceita, quitação e
     await expect(page.getByText('A senha atual não confere.')).toBeVisible();
 
     await page.getByLabel('Digite sua senha para confirmar').fill('senha12345');
-    await page.locator('#conteudo').getByRole('button', { name: 'Apagar minha conta' }).click();
+    await page.locator('#conteudo').getByRole('button', { name: 'Apagar conta' }).click();
     await expect(page.getByRole('alertdialog')).toContainText('Apagar sua conta para sempre?');
     await page.getByRole('alertdialog').getByRole('button', { name: 'Cancelar' }).click();
     await expect(page.getByRole('alertdialog')).toBeHidden();
-    await page.locator('#conteudo').getByRole('button', { name: 'Apagar minha conta' }).click();
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Apagar minha conta' }).click();
+    await page.locator('#conteudo').getByRole('button', { name: 'Apagar conta' }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Apagar conta' }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByText(/Conta apagada/)).toBeVisible();
     await page.goto('/entrar');

@@ -10,7 +10,7 @@
             @error('email')<p id="email-erro" class="field-error">{{ $message }}</p>@enderror
         </div>
         <div>
-            <div class="flex items-baseline justify-between"><label for="password" class="label">Senha</label><a href="{{ route('password.request') }}" class="text-sm font-medium underline underline-offset-4">Esqueci a senha</a></div>
+            <div class="flex items-baseline justify-between"><label for="password" class="label">Senha</label><a href="{{ route('password.request') }}" class="text-sm font-medium underline underline-offset-4">Recuperar senha</a></div>
             <input id="password" name="password" type="password" required autocomplete="current-password" class="field">
         </div>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember" class="size-4 accent-primary"> Manter conectado neste aparelho</label>
