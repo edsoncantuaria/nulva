@@ -86,7 +86,7 @@ class AuthController extends Controller
         // Sem enumeração: a resposta é a mesma exista o e-mail ou não.
         PasswordBroker::sendResetLink(['email' => strtolower(trim($data['email']))]);
 
-        return back()->with('toast', 'Se o e-mail estiver cadastrado, enviamos as instruções de recuperação.');
+        return back()->with('toast', 'Se o e-mail estiver cadastrado, as instruções de recuperação serão enviadas.');
     }
 
     public function showReset(Request $request, string $token): View

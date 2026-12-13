@@ -2,7 +2,7 @@
 @section('title', 'Recuperar acesso')
 @section('content')
     <h1 class="text-3xl font-bold tracking-tight">Segunda via da senha</h1>
-    <p class="mt-2 text-muted-foreground">Informe o e-mail da conta. Enviamos um link para criar uma nova senha.</p>
+    <p class="mt-2 text-muted-foreground">Informe o e-mail da conta. Um link para criar uma nova senha será enviado.</p>
     <form method="POST" action="{{ route('password.email') }}" class="mt-8 space-y-5">@csrf
         <div>
             <label for="email" class="label">E-mail</label>

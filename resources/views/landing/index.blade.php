@@ -198,7 +198,7 @@
             <h2 id="faq-t" class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Perguntas antes de testar.</h2>
             <div class="border-t border-border">
                 @foreach ([
-                    ['q' => 'O Nulva recebe o dinheiro por mim?', 'a' => 'Não. O Pix cairia direto na sua conta. O Nulva gera a ficha com QR e copia-e-cola e confere o aviso de pagamento contra a cobrança. Nesta demo a chave é fictícia.'],
+                    ['q' => 'O Nulva recebe o dinheiro?', 'a' => 'Não. O Pix cairia direto na sua conta. O Nulva gera a ficha com QR e copia-e-cola e confere o aviso de pagamento contra a cobrança. Nesta demo a chave é fictícia.'],
                     ['q' => 'De onde vem o aviso de que o cliente pagou?', 'a' => 'De um webhook assinado (HMAC-SHA256) que seu banco ou PSP envia, ou da importação de um extrato OFX/CSV. Na demonstração você também pode simular pelo botão.'],
                     ['q' => 'E se o cliente pagar um valor diferente?', 'a' => 'A cobrança não vira paga sozinha. O aviso fica na Conferência como "valor diferente" e você decide se aceita.'],
                     ['q' => 'Dá para usar com dinheiro de verdade?', 'a' => 'Ainda não nesta versão de demonstração. A chave Pix da demo é fictícia e não há integração com PSP. Para uso real, fale sobre um piloto.'],

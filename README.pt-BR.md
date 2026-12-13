@@ -217,7 +217,7 @@ Produto voltado ao Brasil: interface e mensagens em **português (pt-BR)**. O RE
 
 ## FAQ
 
-**O Nulva recebe o dinheiro por mim?** Não. O Pix cairia direto na sua conta; aqui a chave é fictícia e nada se move de verdade.
+**O Nulva recebe o dinheiro?** Não. O Pix cairia direto na sua conta; aqui a chave é fictícia e nada se move de verdade.
 
 **De onde vem o aviso de pagamento?** De um webhook assinado (HMAC-SHA256) que seu banco/PSP enviaria, ou da importação de um extrato OFX/CSV. Na demo também há um botão de simulação.
 
