@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/conciliacao/extrato', [StatementImportController::class, 'form'])->name('statement.form');
     Route::post('/conciliacao/extrato', [StatementImportController::class, 'preview'])->name('statement.preview')->middleware('throttle:20,1');
     Route::get('/conciliacao/extrato/previa', [StatementImportController::class, 'show'])->name('statement.show');
+    Route::get('/conciliacao/extrato/relatorio.csv', [StatementImportController::class, 'report'])->name('statement.report');
     Route::post('/conciliacao/extrato/aplicar', [StatementImportController::class, 'apply'])->name('statement.apply')->middleware('throttle:20,1');
     Route::get('/conciliacao/extrato/exemplo/{file}', [StatementImportController::class, 'example'])->name('statement.example');
     Route::get('/recebidos', [ReconciliationController::class, 'received'])->name('received');
