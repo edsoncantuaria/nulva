@@ -1,0 +1,37 @@
+{
+  "nome": "Nulva",
+  "slug": "nulva",
+  "descricao": "Cobrança Pix com QR e conferência para MEI e autônomo: emitir, conferir o valor recebido e dar baixa por parcela ou pagamento parcial. Demonstração local, nenhum dinheiro real.",
+  "paleta": {
+    "campo": "#0E7A5F",
+    "campo_profundo": "#0A5C47",
+    "texto_no_campo": "#FFFFFF",
+    "texto_no_campo_suave": "#E6F6EE",
+    "folha": "#F3F2E9",
+    "ficha": "#FFFFFF",
+    "tinta": "#12251E",
+    "tinta_suave": "#46594F",
+    "carimbo": "#0A4A3A",
+    "pendente": "#B26A00",
+    "vencido": "#A1241D"
+  },
+  "fontes": {
+    "display": "Space Grotesk (títulos, valores, marca; local via @fontsource)",
+    "corpo": "Inter (corpo e UI; local via @fontsource)",
+    "mono": "JetBrains Mono (códigos NV-, txid, rótulos curtos; local via @fontsource)"
+  },
+  "layout": {
+    "forma": "Ficha de cobrança com picote e régua escura no topo, empilhada sobre mesa verde pontilhada; carimbo 'Quitado' assenta no fechamento",
+    "navegacao": "Pilha de fichas: abas de papel atrás da ficha monumental (01 Emitir, 02 QR Pix, 03 Conferir, 04 Baixar) com painel único por vez, teclado (setas/Home/End) e barra de passagem 'Ficha 02 de 04'",
+    "anti_padrao": "Sem hero de 2 colunas com screenshot, sem fileira de cards iguais, sem inbox de 3 colunas, sem lista+detalhe, sem kanban, sem papel claro dominante",
+    "campo": "Verde-Pix #0E7A5F chapado e dominante (landing, login, páginas públicas, cabeçalho e menu do app); ficha clara sempre por cima do campo",
+    "cta": "Um CTA por área, verbo + objeto ('Criar cobrança Pix'); detalhes técnicos em popover ⓘ"
+  },
+  "navegacao": "Abas da pilha como navegação única da landing; app logado em barra verde-profundo com selo DEMO e menu principal",
+  "anti_padrao": "Papel claro dominante, recibo genérico, hero 2 colunas com screenshot, cards iguais, inbox 3 colunas, lista+detalhe, kanban",
+  "campo": "Verde-Pix #0E7A5F é o campo: fundo da landing, do login, das páginas públicas e do cabeçalho do app; textura pontilhada de mesa",
+  "forma": "Ficha com picote, régua escura e carimbo; pilha de fichas atrás como navegação",
+  "selo_app": "Selo DEMO estilo ficha tracejada com carimbo na barra verde-profundo do app logado",
+  "movimento": "Carimbo 'Quitado' encosta na ficha quando ela entra em foco e sai quando perde (reversível); só transform e opacity; prefers-reduced-motion mostra o estado final parado",
+  "acessibilidade": "Contraste AA conferido por script (tokens) e axe nos e2e; estados sempre com ícone e rótulo"
+}

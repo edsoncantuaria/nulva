@@ -47,12 +47,24 @@ favicon, ícones PWA (192, 512, maskable), apple-touch e OG, gerados por `npm ru
 
 ## Movimento
 Uma assinatura: o carimbo "Quitado" encosta na ficha (só `transform` e `opacity`, sem
-quique). Na landing ele é aplicado quando a ficha chega ao fim; no app, quando a tela mostra
-um pagamento confirmado. Com `prefers-reduced-motion`, o estado final aparece parado.
+quique). Na landing ele é aplicado quando a ficha chega ao fim e sai quando ela deixa de
+estar em foco (reversível); no app, quando a tela mostra um pagamento confirmado. Com
+`prefers-reduced-motion`, o estado final aparece parado.
 
 ## Landing
-A própria ficha é a peça central: emitir, QR, conferir e dar baixa são campos separados por
-picote. Recursos em lista ligada a testes, limites, piloto e FAQ.
+Mesa verde-Pix pontilhada como campo dominante; nada de papel claro de fundo. A peça
+central é a **pilha de fichas**: quatro abas de papel atrás da ficha monumental são a
+navegação (01 Emitir → 02 QR Pix → 03 Conferir → 04 Baixar), com painel único por vez,
+setas de teclado e barra de passagem ("Ficha 02 de 04"). O QR é o objeto central do
+painel 02, rotulado como demonstração (chave fictícia). Detalhes técnicos vivem em
+popovers ⓘ (fecham com Esc e clique fora). Um CTA com verbo + objeto ("Criar cobrança
+Pix"), pouco texto, e o carimbo "Quitado" assenta no fechamento da pilha. Provas em lista
+ligada a testes, limites claros e FAQ direto sobre o campo.
+
+## Selo no app logado
+Cabeçalho e menu do app usam a barra verde-profundo (`field-deep`) com o selo **DEMO**
+(ficha tracejada com carimbo), assinatura do produto no app autenticado. O restante da
+tela interna continua folha clara (`sheet`).
 
 ## Nome
 **Nulva** substitui o nome anterior (ver `CHANGELOG.md`). É o nome usado em todas as
