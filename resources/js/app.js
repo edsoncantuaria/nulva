@@ -1,5 +1,8 @@
 import Alpine from 'alpinejs';
 import './ui-controls.js';
+import { initMorphChevrons } from './morph-chevron';
+
+initMorphChevrons();
 
 window.Alpine = Alpine;
 

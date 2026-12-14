@@ -35,6 +35,7 @@
     var caret = document.createElement('span');
     caret.className = 'ui-select-caret';
     caret.setAttribute('aria-hidden', 'true');
+    caret.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path data-morph-chev d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     button.append(text, caret);
     var list = document.createElement('ul');
     list.className = 'ui-select-list';
