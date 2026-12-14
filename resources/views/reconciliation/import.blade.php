@@ -20,6 +20,21 @@
                 <p class="mt-2 text-sm text-muted-foreground">Limite de 2 MB e até 2.000 lançamentos. O arquivo não é guardado.</p>
                 @error('statement')<p class="field-error" role="alert">{{ $message }}</p>@enderror
             </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="tolerance_days" class="label">Tolerância de data (dias)</label>
+                    <input id="tolerance_days" name="tolerance_days" type="number" min="0" max="60" step="1" value="{{ old('tolerance_days', 5) }}" class="field">
+                    <p class="mt-2 text-sm text-muted-foreground">Distância aceita entre o crédito e o vencimento para sugerir casamento.</p>
+                    @error('tolerance_days')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label for="tolerance_amount" class="label">Tolerância de valor (R$)</label>
+                    <input id="tolerance_amount" name="tolerance_amount" type="text" inputmode="decimal" placeholder="0,00" value="{{ old('tolerance_amount') }}" class="field">
+                    <p class="mt-2 text-sm text-muted-foreground">Diferença máxima para sugerir uma cobrança de valor próximo. A diferença continua pedindo a sua decisão ao aplicar.</p>
+                    @error('tolerance_amount')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+                </div>
+            </div>
+            <p class="rounded-md border border-border bg-sheet p-4 text-sm text-muted-foreground"><strong class="text-foreground">Privacidade:</strong> não envie extrato real com saldo ou identificação em ambiente de demonstração. Para testar, use os arquivos de exemplo sintéticos abaixo. O arquivo enviado é lido só para montar a prévia e não é guardado.</p>
             <div class="flex flex-wrap items-center gap-3">
                 <button class="btn btn-primary">@include('partials.icon', ['name' => 'upload', 'class' => 'size-4']) Ler extrato</button>
                 <span class="text-sm text-muted-foreground">Você vai conferir a prévia antes de aplicar.</span>

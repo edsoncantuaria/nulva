@@ -8,7 +8,10 @@
         <h1 class="page-title">Prévia do extrato</h1>
         <p class="mt-1 text-sm text-muted-foreground">{{ $filename }}</p>
     </div>
-    <a href="{{ route('statement.form') }}" class="btn btn-outline">Enviar outro arquivo</a>
+    <div class="flex flex-wrap gap-2">
+        <a href="{{ route('statement.report') }}" class="btn btn-outline">Baixar relatório CSV</a>
+        <a href="{{ route('statement.form') }}" class="btn btn-outline">Enviar outro arquivo</a>
+    </div>
 </div>
 
 <dl class="ficha mt-6 grid grid-cols-2 xl:grid-cols-4">
@@ -19,6 +22,40 @@
     </div>
     @endforeach
 </dl>
+
+@if (!empty($report))
+<section aria-labelledby="relatorio" class="ficha mt-6 overflow-hidden">
+    <div class="border-b border-border px-5 py-4">
+        <h2 id="relatorio" class="text-xl font-bold">Relatório da conciliação</h2>
+        <p class="mt-1 text-sm text-muted-foreground">Tolerância usada: {{ $report['tolerance_days'] }} dia(s) de data e {{ Money::format($report['tolerance_cents']) }} de valor. Diferença total = créditos do extrato menos cobranças abertas.</p>
+    </div>
+    <dl class="grid grid-cols-2 xl:grid-cols-4">
+        @foreach ([
+            ['Conciliados sugeridos', $report['matched_count'], $report['matched_bank_total_cents']],
+            ['Só no banco', $report['bank_only_count'], $report['bank_only_total_cents']],
+            ['Só nas vendas', $report['sales_only_count'], $report['sales_only_total_cents']],
+            ['Diferença total', null, $report['difference_cents']],
+        ] as $i => [$label, $count, $total])
+        <div class="border-dashed border-border px-5 py-4 {{ ['', 'border-l-2', 'border-t-2 xl:border-l-2 xl:border-t-0', 'border-l-2 border-t-2 xl:border-t-0'][$i] }}">
+            <dt class="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">{{ $label }}</dt>
+            <dd class="money mt-1.5 text-2xl">{{ Money::format($total) }}</dd>
+            @if ($count !== null)<dd class="mt-1 text-sm text-muted-foreground">{{ $count }} {{ $count === 1 ? 'item' : 'itens' }}</dd>@endif
+        </div>
+        @endforeach
+    </dl>
+    @if ($report['sales_only_count'] > 0)
+    <div class="border-t border-border px-5 py-4">
+        <h3 class="font-semibold">Cobranças abertas sem lançamento no extrato</h3>
+        <ul class="mt-2 space-y-1 text-sm text-muted-foreground">
+            @foreach (array_slice($report['sales_only'], 0, 20) as $sale)
+            <li>{{ $sale['code'] }} · {{ $sale['payer_name'] }} · {{ Money::format($sale['amount_cents']) }} · vence {{ \Carbon\Carbon::parse($sale['due_on'])->format('d/m/Y') }}</li>
+            @endforeach
+        </ul>
+        @if ($report['sales_only_count'] > 20)<p class="mt-2 text-sm text-muted-foreground">E mais {{ $report['sales_only_count'] - 20 }} no relatório CSV.</p>@endif
+    </div>
+    @endif
+</section>
+@endif
 
 <form method="POST" action="{{ route('statement.apply') }}" class="mt-6"
       x-data="{
@@ -47,7 +84,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
             <div>
                 <h2 id="previa" class="text-xl font-bold">Lançamentos do extrato</h2>
-                <p class="mt-1 text-sm text-muted-foreground">Forte e Provável já vêm marcados. Ambíguo precisa da sua escolha. Nada é aplicado sem confirmação.</p>
+                <p class="mt-1 text-sm text-muted-foreground">Forte e Provável já vêm marcados. Ambíguo precisa da sua escolha. Você também pode marcar um crédito como não é venda ou dividir um crédito entre cobranças cuja soma feche o valor. Nada é aplicado sem confirmação.</p>
             </div>
             <p class="font-mono text-xs text-muted-foreground"><span x-text="count">{{ $summary['matchable'] }}</span> selecionada(s)</p>
         </div>
@@ -88,7 +125,7 @@
                                     'ja_importado' => 'Já importado',
                                     default => 'Sem cobrança',
                                 };
-                                $canApply = in_array($confidence, ['forte', 'provavel', 'ambiguo'], true);
+                                $canApply = in_array($confidence, ['forte', 'provavel', 'ambiguo'], true) || count($openCharges) >= 2;
                                 $rowId = 'line-'.$line['index'];
                             @endphp
                             <tr class="align-top">
@@ -113,6 +150,13 @@
                                     @if (!empty($line['reason']))
                                         <p class="mt-1 max-w-[14rem] text-xs text-muted-foreground">{{ $line['reason'] }}</p>
                                     @endif
+                                    @if ($confidence !== 'ja_importado')
+                                        <label for="mark-{{ $line['index'] }}" class="sr-only">Marcação manual do lançamento {{ $line['index'] + 1 }}</label>
+                                        <select id="mark-{{ $line['index'] }}" name="mark[{{ $line['index'] }}]" class="field mt-2 h-11 max-w-[14rem] text-sm">
+                                            <option value="">Marcação: normal</option>
+                                            <option value="nao_e_venda">Não é venda</option>
+                                        </select>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3">
                                     @if ($confidence === 'ambiguo')
@@ -128,6 +172,20 @@
                                         <p class="text-xs text-muted-foreground">{{ Money::format($line['charge']['amount_cents']) }} · vence {{ \Carbon\Carbon::parse($line['charge']['due_on'])->format('d/m/Y') }}</p>
                                     @else
                                         <span class="text-muted-foreground">—</span>
+                                    @endif
+                                    @if (count($openCharges) >= 2 && $confidence !== 'ja_importado')
+                                        <details class="mt-2 max-w-[18rem]">
+                                            <summary class="cursor-pointer text-sm font-semibold">Dividir entre cobranças</summary>
+                                            <p class="mt-1 text-xs text-muted-foreground">Marque duas ou mais cobranças abertas cuja soma seja {{ Money::format($line['amount_cents']) }} e marque também a caixa Aplicar desta linha.</p>
+                                            <div class="mt-2 max-h-48 space-y-1 overflow-y-auto pr-1">
+                                                @foreach ($openCharges as $open)
+                                                <label class="flex items-start gap-2 text-xs">
+                                                    <input type="checkbox" name="split[{{ $line['index'] }}][]" value="{{ $open['id'] }}" class="mt-0.5 size-4 rounded border-input">
+                                                    <span>{{ $open['code'] }} · {{ $open['payer_name'] }} · {{ Money::format($open['amount_cents']) }}</span>
+                                                </label>
+                                                @endforeach
+                                            </div>
+                                        </details>
                                     @endif
                                 </td>
                             </tr>

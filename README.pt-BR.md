@@ -96,7 +96,7 @@ Abra `http://127.0.0.1:8000`. Conta de demonstração criada pelo seed (só no s
 - **Chave Pix do lojista**: em Configurações, com validação de formato. Sem chave, vale a chave fictícia de demonstração.
 - **Aviso de pagamento** por webhook assinado (HMAC-SHA256 com carimbo de tempo) ou `POST /demo/pago` com token de demonstração. Reenviar o mesmo `event_id` não duplica nada.
 - **Conferência**: cada aviso é comparado com a cobrança, parcela ou pagamento parcial. Resultados: casou, valor diferente (fica pendente até você aceitar, com modal de confirmação), cobrança já paga, sem cobrança correspondente. Aceitar uma diferença menor registra baixa parcial; nunca nulva.
-- **Importar extrato** (OFX/CSV): envia o extrato do banco e o Nulva sugere o casamento com cobranças abertas; nada é marcado como pago sem confirmação.
+- **Importar extrato** (OFX/CSV): envia o extrato do banco e o Nulva sugere o casamento com cobranças abertas (as "vendas"), com tolerância configurável de data (dias) e de valor (R$); nada é marcado como pago sem confirmação. A prévia traz o relatório da conciliação — conciliados sugeridos, só no banco, só nas vendas (cobranças abertas sem lançamento) e diferença total (créditos do extrato menos cobranças abertas) — com exportação em CSV. Marcações manuais por lançamento: aplicar, não é venda, ou dividir um crédito entre duas ou mais cobranças cuja soma feche o valor. Não envie extrato real com saldo/identificação em demonstração; use os arquivos de exemplo sintéticos. O relatório não substitui o contador.
 - **Recibo** em HTML e em PDF (gerado no servidor), com aviso de demonstração: total, por parcela paga (`/p/{token}/parcela/{n}/recibo`) e comprovante de cada pagamento parcial. Recibo de parcela ou parcial ainda não paga responde 404. **Recebidos** por período com exportação CSV. **Duplicar** cobrança (mantém o parcelamento, com vencimentos novos a partir de +7 dias).
 - **Conta**: alterar dados e senha, apagar a conta (com senha). Cabeçalhos de segurança; atrás de proxy, defina `TRUSTED_PROXIES`.
 
@@ -231,7 +231,7 @@ Produto voltado ao Brasil: interface e mensagens em **português (pt-BR)**. O RE
 
 - Pix é BR Code **estático**; sem chave do lojista em Configurações vale uma **chave fictícia de demonstração** (com chave própria o QR usa a sua, mas o recebimento continua só por simulação, webhook ou extrato); o recebimento só existe por simulação, webhook enviado por você ou importação de extrato.
 - O `txid` no BR Code estático é decorativo para bancos reais; aqui ele só liga o aviso à cobrança.
-- Importação de extrato: não é Open Finance, não conecta ao banco. Formatos: OFX 1.x/2.x e CSV (`;` ou `,`). Limite de 2 MB e 2.000 lançamentos.
+- Importação de extrato: não é Open Finance, não conecta ao banco. Formatos: OFX 1.x/2.x e CSV (`;` ou `,`). Limite de 2 MB e 2.000 lançamentos. Tolerância de valor só sugere o casamento; aplicar valor diferente continua pedindo a sua decisão na conferência.
 - Sem deploy automático neste repositório.
 
 ## Contribuindo
